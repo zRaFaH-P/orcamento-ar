@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orçamento de ar-condicionado</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A6DE0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Kanit:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Ferramenta de celular: uma coluna, três telas, ação principal sempre embaixo. */
+:root{
+  --azul:#0A6DE0;--azul-claro:#73BCEE;--azul-fundo:#063B80;--tinta:#0B2341;--nevoa:#EDF5FC;--linha:#C9DEF1;--suave:#48617E;
+  --material:#8A4B00;--material-f:#FFF1DE;--alerta:#B3261E;--zap:#0E7A3E;
+  --display:"Kanit","Trebuchet MS",sans-serif;--texto:"Figtree","Segoe UI",sans-serif;color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nevoa);color:var(--tinta);font:400 1rem/1.5 var(--texto);padding-bottom:84px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--display);font-style:italic;font-weight:700;line-height:1.1;text-wrap:balance}
+h1{font-size:1.9rem}h2{font-size:1.3rem;font-weight:600}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--azul-claro);outline-offset:2px}
+[hidden]{display:none!important}
+.topo{background:var(--azul);color:#fff}
+.topo div{max-width:620px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.topo img{height:36px;max-width:90px;object-fit:contain}
+.topo b{font:italic 700 1.25rem/1.1 var(--display);overflow-wrap:anywhere}
+main{max-width:620px;margin:auto;padding:24px 18px;display:grid;gap:18px}
+main>section{display:grid;gap:18px;min-width:0}
+.sub{color:var(--suave)}
+.botao{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:12px 18px;border:2px solid transparent;border-radius:12px;font-weight:700;background:var(--azul);color:#fff}
+.botao:hover{background:var(--azul-fundo)}
+.botao.claro{background:#fff;color:var(--azul-fundo);border-color:var(--linha)}
+.botao.claro:hover{border-color:var(--azul)}
+.botao.zap{background:var(--zap)}
+.botao.zap:hover{background:#0A5F30}
+.botao:disabled{opacity:.45;cursor:default}
+.bloco{background:#fff;border-radius:16px;padding:18px;display:grid;gap:14px;min-width:0}
+
+.mic{justify-self:center;width:124px;height:124px;border-radius:50%;border:0;background:var(--azul);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px #0a6de01f}
+.mic svg{width:50px;height:50px}
+.mic .parar{display:none}
+.mic.on{background:var(--alerta);box-shadow:0 0 0 10px #b3261e29;animation:pulso 1.3s infinite}
+.mic.on .parar{display:block}.mic.on .fone{display:none}
+@keyframes pulso{50%{box-shadow:0 0 0 20px #b3261e17}}
+.estado{text-align:center;font-weight:600;min-height:1.5em}
+textarea{width:100%;min-height:118px;padding:14px;border:2px solid var(--linha);border-radius:12px;resize:vertical;background:#fff;font-size:1.06rem;line-height:1.5}
+.exemplo{border:0;background:none;padding:8px 0;color:var(--azul-fundo);text-decoration:underline;text-underline-offset:4px;font-weight:600;text-align:left}
+
+label{display:grid;gap:5px;font-weight:600;font-size:.94rem;min-width:0}
+input[type=text],input[type=tel],input[type=number]{width:100%;min-width:0;min-height:46px;padding:9px 12px;border:2px solid var(--linha);border-radius:10px;background:#fff;font-weight:500;font-size:1rem}
+input:focus,textarea:focus{border-color:var(--azul);outline:none}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.aviso{background:var(--material-f);color:#5E3400;border-radius:12px;padding:12px 14px;font-size:.96rem}
+.aviso button{border:0;background:none;padding:4px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:inherit}
+.grupo{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.g-material{background:var(--material-f);color:var(--material)}
+.g-mao{background:#DCEBFB;color:var(--azul-fundo)}
+.item{display:grid;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--linha)}
+.item .nome{display:flex;gap:8px}
+.item .nome input{border-color:transparent;padding-left:0;font-weight:700}
+.item .nome input:hover,.item .nome input:focus{border-color:var(--linha);padding-left:10px}
+.tirar{flex:none;width:44px;height:46px;border:0;border-radius:10px;background:none;color:var(--suave);font-size:1.5rem;line-height:1}
+.tirar:hover{background:#FCE8E6;color:var(--alerta)}
+.conta{display:grid;grid-template-columns:62px auto minmax(70px,1fr) auto;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.conta input[type=number]{padding-inline:9px}
+.conta strong{min-width:80px;text-align:right;white-space:nowrap}
+.conta span{color:var(--suave);white-space:nowrap;font-size:.92rem}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--azul-fundo);color:#fff;border-radius:12px;padding:14px 18px;font-weight:700}
+.total strong{font:italic 700 1.9rem/1 var(--display);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--linha);background:#fff;font-weight:600;font-size:.95rem}
+.chips button:hover{border-color:var(--azul)}
+.lista button.abrir{flex:1;min-width:0;text-align:left;border:0;background:none;padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.lista .abrir b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista .abrir span{color:var(--suave);font-size:.92rem}
+.lista .abrir strong{grid-column:2;grid-row:1/3;align-self:center;font-variant-numeric:tabular-nums}
+.lista>div{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--linha)}
+.lista>div:last-child{border:0}
+.lista .tirar.certeza{width:auto;padding:0 10px;font-size:.9rem;font-weight:700;background:var(--alerta);color:#fff}
+.preco{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center;font-weight:500}
+.preco small{color:var(--suave);font-size:.88rem;font-weight:400}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:#fff;border-top:1px solid var(--linha)}
+nav div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{min-height:64px;border:0;background:none;font-weight:600;color:var(--suave);border-top:4px solid transparent}
+nav button[aria-current=page]{color:var(--azul-fundo);border-top-color:var(--azul);font-weight:700}
+.recado{position:fixed;z-index:9;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style>
+</head>
+<body>
+<header class="topo"><div><img id="logo-topo" alt=""><b id="nome-topo"></b></div></header>
+<main>
+  <section id="t-novo">
+    <div><h1>Fale o serviço</h1><p class="sub">Do jeito que você fala no zap. O orçamento sai separado e somado.</p></div>
+    <button class="mic" id="mic" type="button" aria-label="Gravar">
+      <svg class="fone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+      <svg class="parar" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+    <p class="estado" id="estado" aria-live="polite">Toque para gravar</p>
+    <label for="fala">Ou escreva aqui
+      <textarea id="fala" placeholder="Ex.: split de 12 mil, 3º andar, 5 metros de tubo, suporte e dreno"></textarea>
+    </label>
+    <button class="botao" id="montar" type="button">Montar orçamento</button>
+    <button class="exemplo" id="exemplo" type="button">Testar com um exemplo</button>
+  </section>
+
+  <section id="t-orc" hidden>
+    <div><h1>Orçamento <span id="o-num"></span></h1><p class="sub" id="o-fala"></p></div>
+    <div class="aviso" id="av-preco">Os preços ainda são de exemplo. Coloque os seus antes de mandar para o cliente. <button type="button" id="ir-precos">Ajustar preços</button></div>
+    <div class="aviso" id="av-leitura" hidden></div>
+    <div class="bloco">
+      <h2>Cliente</h2>
+      <label for="c-nome">Nome<input type="text" id="c-nome" data-c="cliente" autocomplete="off"></label>
+      <div class="dois">
+        <label for="c-fone">WhatsApp<input type="tel" id="c-fone" data-c="fone" autocomplete="off" placeholder="(27) 99999-9999"></label>
+        <label for="c-end">Endereço<input type="text" id="c-end" data-c="end" autocomplete="off"></label>
+      </div>
+      <label for="c-serv">Serviço<input type="text" id="c-serv" data-c="servico" autocomplete="off"></label>
+    </div>
+    <div class="bloco">
+      <div id="itens" style="display:grid;gap:14px"></div>
+      <label for="c-desc">Desconto em R$<input type="number" id="c-desc" min="0" step="any" inputmode="decimal"></label>
+      <div class="total"><span>Total</span><strong id="o-total" aria-live="polite"></strong></div>
+    </div>
+    <div class="bloco" id="faltou"><div><h2>Não esqueceu nada?</h2><p class="sub">Toque para somar no orçamento.</p></div><div class="chips" id="chips-falta"></div></div>
+    <div class="bloco"><h2>Imprevisto ou item extra</h2><div class="chips" id="chips-extra"></div></div>
+    <div class="bloco"><label for="c-obs">Observações<textarea id="c-obs" data-c="obs" style="min-height:80px"></textarea></label></div>
+    <button class="botao zap" id="mandar" type="button">Mandar no WhatsApp</button>
+    <div class="dois"><button class="botao claro" id="baixar" type="button">Baixar PDF</button><button class="botao claro" id="copiar" type="button">Copiar texto</button></div>
+  </section>
+
+  <section id="t-hist" hidden>
+    <h1>Orçamentos</h1>
+    <div class="bloco lista" id="hist"></div>
+  </section>
+
+  <section id="t-precos" hidden>
+    <div><h1>Seus preços</h1><p class="sub">Cada orçamento novo usa estes valores. Os já feitos não mudam.</p></div>
+    <div class="bloco" id="tab-precos"></div>
+    <button class="botao" id="confirmar" type="button">Salvar meus preços</button>
+    <div class="bloco">
+      <h2>Dados do PDF</h2>
+      <label for="e-nome">Empresa<input type="text" id="e-nome" data-e="nome"></label>
+      <div class="dois">
+        <label for="e-fone">Telefone<input type="tel" id="e-fone" data-e="fone"></label>
+        <label for="e-cidade">Cidade<input type="text" id="e-cidade" data-e="cidade"></label>
+      </div>
+      <div class="dois">
+        <label for="e-gar">Garantia<input type="text" id="e-gar" data-e="garantia" placeholder="Ex.: 90 dias"></label>
+        <label for="e-val">Validade em dias<input type="number" id="e-val" data-e="validade" min="1" inputmode="numeric"></label>
+      </div>
+      <label for="e-pag">Pagamento<input type="text" id="e-pag" data-e="pagamento" placeholder="Ex.: Pix ou cartão"></label>
+      <label for="e-logo">Trocar logo<input type="file" id="e-logo" accept="image/*"></label>
+    </div>
+  </section>
+</main>
+<nav aria-label="Telas"><div><button type="button" data-ir="novo">Novo</button><button type="button" data-ir="hist">Orçamentos</button><button type="button" data-ir="precos">Preços</button></div></nav>
+<div class="recado" id="recado" role="status" hidden></div>
+
+<script id="leitor">
+/* ===== Tabela inicial (valores de EXEMPLO, editáveis na tela Preços) ===== */
+const CATALOGO = [
+  ['inst9','Instalação até 9.000 BTUs','mao','un',450],['inst12','Instalação 12.000 BTUs','mao','un',500],['inst18','Instalação 18.000 BTUs','mao','un',650],['inst24','Instalação 22.000 a 24.000 BTUs','mao','un',800],['inst30','Instalação 30.000 BTUs ou mais','mao','un',1000],
+  ['desinst','Desinstalação','mao','un',200],['limpeza','Higienização','mao','un',180],['manut','Manutenção preventiva','mao','un',200],['gas','Carga de gás','mao','un',250],['conserto','Conserto','mao','un',200],['visita','Visita técnica','mao','un',80],
+  ['cobreP','Tubulação de cobre até 12.000 BTUs','material','m',40],['cobreM','Tubulação de cobre 18.000 BTUs','material','m',55],['cobreG','Tubulação de cobre 22.000 BTUs ou mais','material','m',75],
+  ['suporte','Suporte da condensadora','material','un',60],['dreno','Dreno','material','un',30],['bomba','Bomba de dreno','material','un',250],['eletrico','Ponto elétrico','material','un',60],['disjuntor','Disjuntor','material','un',40],['cabo','Cabo elétrico','material','m',12],['canaleta','Canaleta','material','m',25],
+  ['viga','Furo em viga','mao','un',120],['altura','Trabalho em altura','mao','un',100],['andaime','Andaime','mao','un',200],['rapel','Rapel','mao','un',350]
+].map(([id,nome,grupo,un,preco]) => ({id,nome,grupo,un,preco}));
+
+/* ===== Leitor: transforma a fala em itens ===== */
+const NUMS = {um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+const ORDINAIS = ['terreo','primeiro','segundo','terceiro','quarto','quinto','sexto','setimo','oitavo','nono','decimo'];
+const CAPS = [7,9,12,18,22,24,30,36,48,60];
+
+function numerosPorExtenso(s) {
+  const p = Object.keys(NUMS).join('|');
+  return s.replace(new RegExp(`\\b(?:${p}|mil)\\b(?:\\s+(?:e\\s+)?(?:${p}|mil)\\b)*`, 'g'), (m, pos, tudo) => {
+    if (/^mil\b/.test(m) && /\d\s*$/.test(tudo.slice(0, pos))) return m; // "12 mil" já em algarismo
+    const saida = []; let total = null, parte = null, ult = 0;
+    const fecha = () => { if (total !== null || parte !== null) saida.push((total || 0) + (parte || 0)); total = parte = null; };
+    for (const t of m.split(/\s+/)) {
+      if (t === 'e') continue;
+      if (t === 'mil') { if (total !== null) fecha(); total = (parte || 1) * 1000; parte = null; ult = 1000; continue; }
+      const v = NUMS[t];
+      const cabe = parte === null ? true : (ult >= 100 && v < 100) || (ult >= 20 && ult < 100 && v < 10);
+      if (!cabe) fecha();
+      parte = (parte || 0) + v; ult = v;
+    }
+    fecha();
+    return saida.join(' e ');
+  });
+}
+function normalizar(s) {
+  s = s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/°/g, 'o').replace(/\s+/g, ' ');
+  ORDINAIS.forEach((o, i) => { s = s.replace(new RegExp(`\\b${o}\\s+andar`, 'g'), `${i} andar`); });
+  s = numerosPorExtenso(s);
+  return s.replace(/(\d)\.(\d{3})\b/g, '$1$2');
+}
+const num = t => parseFloat(String(t).replace(',', '.'));
+const classe = c => c <= 9 ? 9 : c <= 12 ? 12 : c <= 18 ? 18 : c <= 24 ? 24 : 30;
+const cobreDe = c => c <= 12 ? 'cobreP' : c <= 18 ? 'cobreM' : 'cobreG';
+const SERVICOS = [['desinst',/\bdesinstal\w*|\bretirar\b|\bretirada\b|\bremover\b|\bremocao\b/g],['inst',/\binstal\w*/g],['limpeza',/\bhigieniz\w*|\blimpeza\b|\blimpar\b/g],['manut',/\bmanutenc\w*|\brevisao\b|\bpreventiva\b/g],['gas',/(?:\b(?:carga|recarga|completar|complemento|colocar)\s+(?:de |o |com |do )*)?\bgas\b/g],['conserto',/\bconsert\w*|\breparo\b/g]];
+const PECAS = [['bomba',/bombas?(?: de dreno)?/],['suporte',/suportes?/],['dreno',/drenos?/],['eletrico',/pontos?(?: de)? (?:eletric\w*|energia|forca|luz)|(?:parte |instalacao )?eletrica/],['disjuntor',/disjuntor(?:es)?/],['canaleta',/canaletas?/],['cabo',/cabos?/],['viga',/(?:furos? (?:na|em|de|da|numa) )?vigas?/],['andaime',/andaimes?/],['rapel',/rapel/],['altura',/trabalho em altura/],['visita',/visitas?(?: tecnicas?)?/]];
+const POR_APARELHO = ['suporte','dreno','bomba','eletrico','disjuntor'];
+
+function lerFala(original) {
+  const r = { cliente:'', servico:'', itens:[], desconto:0, avisos:[] };
+  let txt = original;
+  const mc = txt.match(/\bcliente(?:\s+(?:é|e|se chama))?(?:\s+(?:o|a))?\s+((?:(?!(?:split|ar|aparelho|instal\w*|desinstal\w*|limpeza|limpar|higieniz\w*|manuten\S*|com|para|quer|vai|no|na|um|uma|dois|duas)(?:\s|$|,))[\p{L}'.-]+\s*){1,4})/iu);
+  if (mc) { r.cliente = mc[1].trim().replace(/[.]$/, '').replace(/(^|\s)(\p{L})(\p{L}{2,})/gu, (_, a, b, c) => a + b.toUpperCase() + c); txt = txt.replace(mc[0], ' , '); }
+  let s = normalizar(txt);
+  const apagar = (i, n) => { s = s.slice(0, i) + '|'.repeat(n) + s.slice(i + n); };
+  const cada = (re, f) => { for (const m of [...s.matchAll(re)]) if (f(m) !== false) apagar(m.index, m[0].length); };
+
+  // desconto
+  let pct = 0;
+  cada(/(?:(\d+(?:[.,]\d+)?)\s*(%|por cento|reais)\s*de desconto)|(?:desconto de\s*(?:r\$\s*)?(\d+(?:[.,]\d+)?)\s*(%|por cento|reais)?)/g, m => {
+    const v = num(m[1] || m[3]), u = m[2] || m[4]; if (/%|cento/.test(u || '')) pct = v; else r.desconto = v;
+  });
+  // andar
+  let andar = null;
+  cada(/\b(\d{1,2})\s*o?\s*andar\b/g, m => { andar = +m[1]; });
+
+  // preço dito na fala: "suporte 80 reais"
+  const precos = {}, avulsos = [];
+  cada(/(?:r\$\s*(\d+(?:[.,]\d{1,2})?)(?:\s*reais)?)|(?:\b(\d+(?:[.,]\d{1,2})?)\s*reais\b)/g, m => {
+    const antes = s.slice(0, m.index).split(/[,;.|\n]|\se\s|\smais\s/).pop(), v = num(m[1] || m[2]);
+    let id = null;
+    if (/\d\s*m(?:etros?|ts?)?\b/.test(antes) && /tub|cobre/.test(antes)) id = 'cobre';
+    if (!id) for (const [k, re] of PECAS) if (re.test(antes)) { id = k; break; }
+    if (!id) for (const [k, re] of SERVICOS) if (new RegExp(re.source).test(antes)) { id = k; break; }
+    if (!id && /mao de obra/.test(antes)) id = 'inst';
+    if (!id && /tub|cobre/.test(antes)) id = 'cobre';
+    if (id) { precos[id] = v; return; }
+    const aparelho = /split|aparelho|maquina|inverter|\bmil\b|000/.test(antes);
+    const nome = antes.replace(/\b(por|de|a|custa|valor|sai|fica|com|o|um|1)\b\s*$/g, '').replace(/^\s*(com|mais|o|a|um|1)\s+/, '').trim();
+    if (aparelho) avulsos.push({ id:'aparelho', nome:'Aparelho', grupo:'material', un:'un', qtd:1, preco:v });
+    else if (nome) { avulsos.push({ id:'', nome:nome[0].toUpperCase() + nome.slice(1), grupo:'material', un:'un', qtd:1, preco:v }); const p = s.lastIndexOf(nome, m.index); if (p >= 0) apagar(p, nome.length); }
+    else r.avisos.push(`Ouvi R$ ${v}, mas não entendi de qual item é.`);
+  });
+
+  // metros
+  const metros = [];
+  cada(/\b(\d+(?:[.,]\d+)?)\s*(?:metros?|mts?|m)\b(\s+e\s+meio)?(?!\s*quadrad)/g, m => {
+    const fim = m.index + m[0].length;
+    const depois = s.slice(fim).split(/[,;|\n]|\d/)[0].slice(0, 45), antes = s.slice(0, m.index).split(/[,;|\n]|\d/).pop();
+    const q = num(m[1]) + (m[2] ? .5 : 0);
+    const tipo = t => { const a = [['canaleta',/canaleta/],['cabo',/\bcabo/],['dreno',/dreno/],['cobre',/tub|cobre|linha/],['fora',/altura|escada|distancia/]].map(([k, re]) => [k, t.search(re)]).filter(x => x[1] >= 0).sort((x, y) => x[1] - y[1]); return a[0] && a[0][0]; };
+    const t = tipo(depois) || tipo(antes) || 'cobre';
+    if (t === 'fora') return;
+    metros.push({ t, q, i:m.index, cada:/\bcada\b/.test(depois) });
+    if (t === 'canaleta' || t === 'cabo') { const p = depois.search(/canaletas?|cabos?/); if (p >= 0) apagar(fim + p, depois.slice(p).match(/^\w+/)[0].length); }
+  });
+
+  // aparelhos
+  const eq = [];
+  const NOME = 'splits?|ar(?:es)?(?: condicionados?)?|aparelhos?|maquinas?|inverter';
+  cada(new RegExp(`(?:\\b(\\d{1,2})\\s+(?=(?:de|${NOME})\\b))?(?:\\b(${NOME})\\b(?:\\s+(?!\\d|e\\s)[a-z-]+){0,4}?\\s+)?(?:\\bde\\s+)?\\b(\\d{1,2})(000|\\s*mil)?\\b(\\s*btus?)?(?!\\s*(?:mil|metros?|mts?|m|andar|reais|unidades?)\\b)`, 'g'), m => {
+    const cap = +m[3]; if (!CAPS.includes(cap) || !(m[2] || m[4] || m[5])) return false;
+    eq.push({ q:+(m[1] || 1), cap, i:m.index, serv:[] });
+  });
+  if (!eq.length) cada(new RegExp(`(?:\\b(\\d{1,2})\\s+)?\\b(${NOME})\\b`, 'g'), m => { if (eq.length && !m[1]) return; eq.push({ q:+(m[1] || 1), cap:0, i:m.index, serv:[] }); });
+
+  // serviços, ligados ao aparelho mais próximo
+  const serv = [];
+  for (const [id, re] of SERVICOS) cada(re, m => {
+    if (/\b(sem|nao precisa(?: de)?)\s+$/.test(s.slice(0, m.index))) return;
+    if (id === 'inst' && /^\s*eletrica/.test(s.slice(m.index + m[0].length))) return false;
+    serv.push({ id, i:m.index });
+  });
+  serv.sort((a, b) => a.i - b.i);
+  if (serv.length && !eq.length) eq.push({ q:1, cap:0, i:1e9, serv:[] });
+  eq.forEach((e, k) => {
+    const ini = k ? eq[k - 1].i : -1;
+    let meus = serv.filter(x => x.i > ini && x.i < e.i);
+    if (!meus.length && k) meus = eq[k - 1].serv.map(id => ({ id }));
+    if (!meus.length) meus = serv.filter(x => x.i > e.i && x.i < (eq[k + 1] ? eq[k + 1].i : Infinity) && x.id !== 'gas');
+    if (!meus.length) meus = [{ id:'inst' }];
+    if (k === eq.length - 1) meus = meus.concat(serv.filter(x => x.i > e.i));
+    e.serv = [...new Set(meus.map(x => x.id))];
+  });
+
+  const add = (id, qtd, det = '') => {
+    const ja = r.itens.find(x => x.id === id && x.det === det);
+    if (ja) ja.qtd += qtd; else r.itens.push({ id, qtd, det });
+  };
+  const total = eq.reduce((a, e) => a + e.q, 0) || 1;
+  for (const e of eq) for (const id of e.serv) {
+    if (id === 'inst') { if (!e.cap) r.avisos.push('Não ouvi quantos BTUs. Considerei 12.000; confira o preço da instalação.'); add('inst' + classe(e.cap || 12), e.q); }
+    else add(id, e.q, e.cap ? `${e.cap}.000 BTUs` : '');
+  }
+  for (const m of metros) {
+    const e = [...eq].reverse().find(x => x.i < m.i) || eq[0];
+    if (m.t === 'dreno') { add('dreno', 1); continue; }
+    add(m.t === 'cobre' ? cobreDe(e && e.cap || 12) : m.t, m.q * (m.cada ? (e ? e.q : 1) : 1));
+  }
+  for (const [id, re] of PECAS) cada(new RegExp(`(?:\\b(\\d{1,2})\\s+)?(?:(?:par|pares) de )?\\b(?:${re.source})\\b`, 'g'), m => {
+    if (/\b(sem|nao precisa(?: de)?|nao vai(?: ter)?)\s+(?:o |a )?$/.test(s.slice(0, m.index))) return;
+    if (r.itens.some(x => x.id === id) && !m[1]) return;
+    add(id, m[1] ? +m[1] : POR_APARELHO.includes(id) ? total : 1);
+  });
+  for (const x of r.itens) {
+    const base = x.id.startsWith('inst') ? 'inst' : x.id.startsWith('cobre') ? 'cobre' : x.id;
+    if (precos[base] !== undefined) { x.preco = precos[base]; delete precos[base + '?']; }
+  }
+  for (const id in precos) if (id !== 'inst' && id !== 'cobre' && !r.itens.some(x => x.id === id)) r.itens.push({ id, qtd:1, det:'', preco:precos[id] });
+  for (const a of avulsos) { if (a.id === 'aparelho' && eq[0]) { a.qtd = eq[0].q; if (eq[0].cap) a.nome = `Aparelho ${eq[0].cap}.000 BTUs`; } r.itens.push({ ...a, det:'' }); }
+
+  const NOMES = { inst:'Instalação', desinst:'Desinstalação', limpeza:'Higienização', manut:'Manutenção preventiva', gas:'Carga de gás', conserto:'Conserto' };
+  r.servico = eq.map(e => e.serv.map((x, i) => i ? NOMES[x].toLowerCase() : NOMES[x]).join(' e ') + (e.cap ? ` de ${e.q > 1 ? e.q + ' aparelhos' : 'aparelho'} de ${e.cap}.000 BTUs` : e.q > 1 ? ` de ${e.q} aparelhos` : '')).join('; ') + (andar !== null ? `${eq.length ? ', ' : ''}${andar ? andar + 'º andar' : 'térreo'}` : '');
+  if (!eq.length && r.itens[0]) { const c = CATALOGO.find(k => k.id === r.itens[0].id); r.servico = (c ? c.nome : r.itens[0].nome) + r.servico.replace(/^(?=.)/, ', '); }
+  r.andar = andar; r.pct = pct; r.temInst = eq.some(e => e.serv.includes('inst')); r.aparelhos = total;
+  return r;
+}
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const rs = n => 'R$ ' + (Math.round(n * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const guarda = (k, v) => { try { localStorage.setItem('orc-ar:' + k, JSON.stringify(v)); } catch { recado('Este navegador não deixou salvar.'); } };
+const pega = (k, p) => { try { return JSON.parse(localStorage.getItem('orc-ar:' + k)) ?? p; } catch { return p; } };
+let tRec; function recado(t) { $('recado').textContent = t; $('recado').hidden = false; clearTimeout(tRec); tRec = setTimeout(() => $('recado').hidden = true, 3500); }
+
+let empresa = { nome:'Lizz Climatização', fone:'(27) 99848-1508', cidade:'Espírito Santo', garantia:'', validade:7, pagamento:'', logo:'', ...pega('empresa', {}) };
+let precos = { ...Object.fromEntries(CATALOGO.map(c => [c.id, c.preco])), ...pega('precos', {}) };
+let precosOk = pega('precosOk', false), hist = pega('hist', []), seq = pega('seq', 1), atual = null;
+const item = id => CATALOGO.find(c => c.id === id);
+
+/* ----- logo (o símbolo padrão vira PNG para entrar no PDF) ----- */
+const MEIA = "<path fill='#73BCEE' d='M96 0H144C140 50 118 90 85 118L35 95C65 75 85 45 96 0Z'/><path fill='#fff' d='M0 104Q0 92 12 93C80 100 135 160 147 240Q147 247 138 247H98Q92 247 90 240C78 190 50 165 10 152Q0 149 0 140Z'/>";
+const LOGO = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='423' height='423' viewBox='-60 -88 423 423'><rect x='-60' y='-88' width='423' height='423' rx='80' fill='#0A6DE0'/>${MEIA}<g transform='rotate(180 151.5 123.5)'>${MEIA}</g></svg>`);
+let logoPng = null;
+function carregarLogo() {
+  logoPng = null; const im = new Image();
+  im.onload = () => { const e = Math.min(1, 420 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * e; c.height = im.height * e; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); logoPng = { url:c.toDataURL('image/png'), r:c.width / c.height }; };
+  im.src = empresa.logo || LOGO; $('logo-topo').src = im.src; $('nome-topo').textContent = empresa.nome;
+}
+carregarLogo();
+
+/* ----- telas ----- */
+function ir(t) {
+  if (t !== 'novo') pararMic();
+  for (const x of ['novo','orc','hist','precos']) $('t-' + x).hidden = x !== t;
+  document.querySelectorAll('nav button').forEach(b => { const on = b.dataset.ir === (t === 'orc' ? 'hist' : t); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  if (t === 'hist') verHist(); if (t === 'precos') verPrecos(); if (t === 'orc') verOrc();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.ir));
+$('ir-precos').onclick = () => ir('precos');
+
+/* ----- microfone ----- */
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null, gravando = false;
+const parado = 'Toque para gravar';
+function pararMic(msg) { gravando = false; if (rec) { try { rec.stop(); } catch {} } $('mic').classList.remove('on'); $('mic').setAttribute('aria-label', 'Gravar'); $('estado').textContent = msg || parado; }
+function ouvir() {
+  rec = new Rec(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false;
+  const base = $('fala').value.trim();
+  rec.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(' ').trim(); $('fala').value = (base ? base + ', ' : '') + t; };
+  rec.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; pararMic({ 'not-allowed':'O microfone está bloqueado aqui. Abra o app no Chrome e toque em Permitir.', 'audio-capture':'Não achei nenhum microfone neste aparelho.', 'network':'Este navegador não transcreve a fala. Abra no Chrome, com internet.', 'service-not-allowed':'Este navegador não transcreve a fala. Abra no Chrome, com internet.' }[e.error] || 'Não consegui ouvir. Tente de novo ou escreva.'); };
+  rec.onend = () => { if (gravando) setTimeout(() => gravando && ouvir(), 150); };
+  try { rec.start(); } catch { pararMic(); }
+}
+$('mic').onclick = () => {
+  if (!Rec) { $('fala').focus(); $('estado').textContent = 'Este navegador não grava. Toque no microfone do teclado e fale.'; return; }
+  if (gravando) { pararMic($('fala').value.trim() ? 'Pronto. Confira o texto e monte o orçamento.' : parado); return; }
+  gravando = true; $('mic').classList.add('on'); $('mic').setAttribute('aria-label', 'Parar gravação'); $('estado').textContent = 'Ouvindo. Toque para parar.'; ouvir();
+};
+$('exemplo').onclick = () => { $('fala').value = 'Split de 12 mil, 3º andar, 5 metros de tubo, suporte e dreno'; $('fala').focus(); };
+
+/* ----- montar ----- */
+function linha(id, qtd, det = '', preco) { const c = item(id); return { id, nome:(/^cobre/.test(id) ? 'Tubulação de cobre' : c.nome) + (det ? ` (${det})` : ''), grupo:c.grupo, un:c.un, qtd, preco:preco ?? precos[id] }; }
+$('montar').onclick = () => {
+  const fala = $('fala').value.trim(); if (!fala) { recado('Fale ou escreva o serviço primeiro.'); return; }
+  const l = lerFala(fala);
+  if (!l.itens.length) { recado('Não entendi o serviço. Diga, por exemplo: split de 12 mil, 5 metros de tubo.'); return; }
+  const itens = l.itens.map(x => item(x.id) ? linha(x.id, x.qtd, x.det, x.preco) : { id:x.id, nome:x.nome, grupo:x.grupo, un:x.un, qtd:x.qtd, preco:x.preco });
+  const bruto = itens.reduce((a, x) => a + x.qtd * x.preco, 0);
+  atual = { num:seq, data:new Date().toISOString(), fala, cliente:l.cliente, fone:'', end:'', servico:l.servico, itens, desconto:l.pct ? Math.round(bruto * l.pct) / 100 : l.desconto, obs:'', avisos:l.avisos, andar:l.andar, temInst:l.temInst, aparelhos:l.aparelhos };
+  guarda('seq', ++seq); hist.unshift(atual); guarda('hist', hist); $('fala').value = ''; ir('orc');
+};
+const soma = (o, g) => o.itens.filter(x => !g || x.grupo === g).reduce((a, x) => a + x.qtd * x.preco, 0);
+const totalDe = o => Math.max(0, soma(o) - (o.desconto || 0));
+const nº = o => String(o.num).padStart(4, '0');
+const salvar = () => guarda('hist', hist);
+
+/* ----- tela do orçamento ----- */
+function el(tag, props = {}, ...f) { const e = Object.assign(document.createElement(tag), props); e.append(...f); return e; }
+function verOrc() {
+  const o = atual; $('o-num').textContent = 'nº ' + nº(o); $('o-fala').textContent = `“${o.fala}”`;
+  $('av-preco').hidden = precosOk; $('av-leitura').hidden = !o.avisos.length; $('av-leitura').textContent = o.avisos.join(' ');
+  document.querySelectorAll('[data-c]').forEach(i => i.value = o[i.dataset.c] || ''); $('c-desc').value = o.desconto || '';
+  const alvo = $('itens'); alvo.replaceChildren();
+  for (const [g, t] of [['material','Material'],['mao','Mão de obra']]) {
+    const xs = o.itens.filter(x => x.grupo === g); if (!xs.length) continue;
+    alvo.append(el('div', { className:'grupo g-' + g }, el('span', { textContent:t }), el('span', { id:'s-' + g })));
+    for (const x of xs) {
+      const sub = el('strong'), upd = () => { sub.textContent = rs(x.qtd * x.preco); };
+      const nome = el('input', { type:'text', value:x.nome, ariaLabel:'Nome do item' }); nome.oninput = () => { x.nome = nome.value; salvar(); };
+      const campo = (k, rot) => { const i = el('input', { type:'number', min:0, step:'any', inputMode:'decimal', value:x[k], ariaLabel:`${rot} de ${x.nome}` }); i.oninput = () => { x[k] = Math.max(0, parseFloat(i.value) || 0); upd(); totais(); salvar(); }; return i; };
+      const tirar = el('button', { type:'button', className:'tirar', textContent:'×', ariaLabel:'Tirar ' + x.nome }); tirar.onclick = () => { o.itens.splice(o.itens.indexOf(x), 1); salvar(); verOrc(); };
+      upd();
+      alvo.append(el('div', { className:'item' }, el('div', { className:'nome' }, nome, tirar), el('div', { className:'conta' }, campo('qtd', 'Quantidade'), el('span', { textContent:x.un === 'm' ? 'm × R$' : '× R$' }), campo('preco', 'Preço'), sub)));
+    }
+  }
+  const tem = id => o.itens.some(x => x.id === id || (id === 'cobre' && x.id.startsWith('cobre')));
+  const chip = (rot, f) => { const b = el('button', { type:'button', textContent:'+ ' + rot }); b.onclick = () => { f(); salvar(); verOrc(); recado(rot + ' adicionado'); }; return b; };
+  const por = id => () => o.itens.push(linha(id, ['suporte','dreno','eletrico','disjuntor'].includes(id) ? o.aparelhos || 1 : 1));
+  const cobre = () => (o.itens.find(x => /^cobre/.test(x.id)) || { id:({ inst18:'cobreM', inst24:'cobreG', inst30:'cobreG' })[(o.itens.find(x => /^inst/.test(x.id)) || {}).id] || 'cobreP' }).id;
+  const falta = [];
+  if (o.temInst) { if (!tem('cobre')) falta.push(chip('Tubulação', () => por(cobre())())); for (const id of ['suporte','dreno','eletrico','disjuntor','canaleta']) if (!tem(id)) falta.push(chip(item(id).nome, por(id))); }
+  if (o.andar >= 2 && !tem('altura')) falta.push(chip(`Trabalho em altura (${o.andar}º andar)`, por('altura')));
+  $('faltou').hidden = !falta.length; $('chips-falta').replaceChildren(...falta);
+  $('chips-extra').replaceChildren(
+    chip('1 m de tubo', () => { const x = o.itens.find(x => /^cobre/.test(x.id)); x ? x.qtd++ : por(cobre())(); }),
+    ...['viga','andaime','rapel','bomba','gas','desinst'].filter(id => !tem(id)).map(id => chip(item(id).nome, por(id))),
+    chip('Outro material', () => o.itens.push({ id:'', nome:'Material', grupo:'material', un:'un', qtd:1, preco:0 })),
+    chip('Outro serviço', () => o.itens.push({ id:'', nome:'Serviço', grupo:'mao', un:'un', qtd:1, preco:0 })));
+  totais();
+}
+function totais() { for (const g of ['material','mao']) if ($('s-' + g)) $('s-' + g).textContent = rs(soma(atual, g)); $('o-total').textContent = rs(totalDe(atual)); }
+document.querySelectorAll('[data-c]').forEach(i => i.oninput = () => { atual[i.dataset.c] = i.value; salvar(); });
+$('c-desc').oninput = e => { atual.desconto = Math.max(0, parseFloat(e.target.value) || 0); totais(); salvar(); };
+
+/* ----- texto e PDF ----- */
+const condicoes = () => [empresa.garantia && `Garantia: ${empresa.garantia}`, empresa.validade && `Válido por ${empresa.validade} dias`, empresa.pagamento && `Pagamento: ${empresa.pagamento}`].filter(Boolean);
+const qtdTxt = x => `${x.qtd.toLocaleString('pt-BR')} ${x.un} × ${rs(x.preco)}`;
+function texto(o) {
+  const b = [`*${empresa.nome}*`, `Orçamento nº ${nº(o)}`, o.cliente && `Cliente: ${o.cliente}`, o.end && `Endereço: ${o.end}`, o.servico && `Serviço: ${o.servico}`].filter(Boolean);
+  for (const [g, t] of [['material','Material'],['mao','Mão de obra']]) { const xs = o.itens.filter(x => x.grupo === g); if (xs.length) b.push('', `*${t}: ${rs(soma(o, g))}*`, ...xs.map(x => `${x.nome}: ${rs(x.qtd * x.preco)}${x.qtd !== 1 ? ` (${qtdTxt(x)})` : ''}`)); }
+  if (o.desconto) b.push('', `Desconto: ${rs(o.desconto)}`);
+  b.push('', `*TOTAL: ${rs(totalDe(o))}*`); if (o.obs) b.push('', o.obs);
+  const c = condicoes(); if (c.length) b.push('', ...c); return b.join('\n');
+}
+function pdf(o) {
+  if (!window.jspdf) { recado('O PDF precisa de internet para carregar. Conecte e abra de novo.'); return null; }
+  const d = new jspdf.jsPDF({ unit:'mm', format:'a4' }), E = 18, D = 192; let y = 18;
+  const cor = c => d.setTextColor(c), f = (t, n) => { d.setFont('helvetica', t); d.setFontSize(n); };
+  const cabe = h => { if (y + h > 280) { d.addPage(); y = 20; } };
+  let x0 = E; if (logoPng) { const h = 18, w = Math.min(44, h * logoPng.r); d.addImage(logoPng.url, 'PNG', E, y, w, w / logoPng.r); x0 = E + w + 5; }
+  f('bold', 16); cor('#063B80'); d.text(d.splitTextToSize(empresa.nome, 95)[0] || '', x0, y + 7);
+  f('normal', 10); cor('#48617E'); d.text([empresa.fone, empresa.cidade].filter(Boolean), x0, y + 12.5);
+  f('bold', 9); cor('#0A6DE0'); d.text('ORÇAMENTO', D, y + 4, { align:'right' });
+  f('bold', 15); cor('#0B2341'); d.text('Nº ' + nº(o), D, y + 10.5, { align:'right' });
+  f('normal', 10); cor('#48617E'); d.text(new Date(o.data).toLocaleDateString('pt-BR'), D, y + 16, { align:'right' });
+  y += 24; d.setFillColor('#0A6DE0'); d.rect(E, y, D - E, 1, 'F'); y += 9;
+  const col = (t, ls, x) => { f('bold', 8.5); cor('#48617E'); d.text(t, x, y); f('normal', 10.5); cor('#0B2341'); const l = ls.filter(Boolean).flatMap(k => d.splitTextToSize(k, 82)); d.text(l.length ? l : ['-'], x, y + 5.5); return Math.max(1, l.length) * 4.7; };
+  y += Math.max(col('CLIENTE', [o.cliente, o.fone, o.end], E), col('SERVIÇO', [o.servico], 108)) + 10;
+  for (const [g, t, fundo, c] of [['material','MATERIAL','#FFF1DE','#8A4B00'],['mao','MÃO DE OBRA','#DCEBFB','#063B80']]) {
+    const xs = o.itens.filter(x => x.grupo === g); if (!xs.length) continue;
+    cabe(24); d.setFillColor(fundo); d.rect(E, y, D - E, 8, 'F'); f('bold', 9.5); cor(c); d.text(t, E + 3, y + 5.4); d.text(rs(soma(o, g)), D - 3, y + 5.4, { align:'right' }); y += 14;
+    for (const x of xs) {
+      f('bold', 10.5); const n = d.splitTextToSize(x.nome, 120), h = n.length * 4.8 + 9; cabe(h);
+      f('bold', 10.5); cor('#0B2341'); d.text(n, E + 3, y); d.text(rs(x.qtd * x.preco), D - 3, y, { align:'right' });
+      f('normal', 9); cor('#48617E'); d.text(qtdTxt(x), E + 3, y + n.length * 4.8);
+      y += h - 5.5; d.setDrawColor('#C9DEF1'); d.line(E, y, D, y); y += 5.5;
+    }
+    y += 1;
+  }
+  cabe(30);
+  if (o.desconto) { f('normal', 10.5); cor('#0B2341'); d.text('Desconto', E + 3, y + 1); d.text('- ' + rs(o.desconto), D - 3, y + 1, { align:'right' }); y += 6; }
+  d.setFillColor('#063B80'); d.roundedRect(E, y, D - E, 14, 2, 2, 'F'); f('bold', 11); cor('#FFFFFF'); d.text('TOTAL', E + 5, y + 8.8); d.setFontSize(16); d.text(rs(totalDe(o)), D - 5, y + 9.3, { align:'right' }); y += 23;
+  const par = (t, ls) => { if (!ls.length) return; const l = ls.flatMap(k => d.splitTextToSize(k, D - E)); cabe(12); f('bold', 8.5); cor('#48617E'); d.text(t, E, y); y += 5.5; f('normal', 10.5); cor('#0B2341'); for (const k of l) { cabe(6); d.text(k, E, y); y += 5; } y += 4; };
+  par('OBSERVAÇÕES', (o.obs || '').split('\n').filter(Boolean)); par('CONDIÇÕES', condicoes());
+  return d;
+}
+const arquivo = o => `Orcamento-${nº(o)}.pdf`;
+$('baixar').onclick = () => { const d = pdf(atual); if (d) d.save(arquivo(atual)); };
+$('copiar').onclick = async () => { try { await navigator.clipboard.writeText(texto(atual)); recado('Texto copiado. Cole no WhatsApp.'); } catch { recado('Não consegui copiar neste navegador.'); } };
+$('mandar').onclick = async () => {
+  const o = atual, celular = matchMedia('(pointer:coarse)').matches, d = celular && window.jspdf ? pdf(o) : null;
+  if (d) {
+    const arq = new File([d.output('blob')], arquivo(o), { type:'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files:[arq] })) { try { await navigator.share({ files:[arq], title:'Orçamento ' + nº(o) }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  }
+  let n = (o.fone || '').replace(/\D/g, ''); if (n && n.length <= 11) n = '55' + n;
+  const u = `https://wa.me/${n}?text=${encodeURIComponent(texto(o))}`; if (!window.open(u, '_blank')) location.href = u;
+};
+
+/* ----- lista ----- */
+function verHist() {
+  const h = $('hist'); h.replaceChildren();
+  if (!hist.length) { const b = el('button', { type:'button', className:'botao', textContent:'Fazer o primeiro orçamento' }); b.onclick = () => ir('novo'); h.append(el('p', { textContent:'Os orçamentos que você montar ficam guardados aqui, neste aparelho.' }), b); return; }
+  for (const o of hist) {
+    const a = el('button', { type:'button', className:'abrir' }, el('b', { textContent:o.cliente || o.servico || 'Sem nome' }), el('span', { textContent:`nº ${nº(o)}, ${new Date(o.data).toLocaleDateString('pt-BR')}` }), el('strong', { textContent:rs(totalDe(o)) }));
+    a.onclick = () => { atual = o; ir('orc'); };
+    const x = el('button', { type:'button', className:'tirar', textContent:'×', ariaLabel:'Apagar orçamento ' + nº(o) });
+    x.onclick = () => { if (!x.classList.contains('certeza')) { x.classList.add('certeza'); x.textContent = 'Apagar?'; setTimeout(() => { x.classList.remove('certeza'); x.textContent = '×'; }, 3000); return; } hist = hist.filter(k => k !== o); salvar(); verHist(); };
+    h.append(el('div', {}, a, x));
+  }
+}
+
+/* ----- preços e empresa ----- */
+function verPrecos() {
+  const t = $('tab-precos'); t.replaceChildren();
+  for (const [g, n] of [['mao','Mão de obra'],['material','Material']]) {
+    t.append(el('h2', { textContent:n }));
+    for (const c of CATALOGO.filter(c => c.grupo === g)) {
+      const i = el('input', { type:'number', min:0, step:'any', inputMode:'decimal', value:precos[c.id], id:'p-' + c.id });
+      i.oninput = () => { precos[c.id] = Math.max(0, parseFloat(i.value) || 0); guarda('precos', precos); };
+      t.append(el('label', { className:'preco', htmlFor:'p-' + c.id }, el('span', {}, c.nome + ' ', el('small', { textContent:c.un === 'm' ? 'R$ por metro' : 'R$' })), i));
+    }
+  }
+  document.querySelectorAll('[data-e]').forEach(i => i.value = empresa[i.dataset.e] ?? '');
+}
+$('confirmar').onclick = () => { precosOk = true; guarda('precosOk', true); guarda('precos', precos); recado('Preços salvos.'); };
+document.querySelectorAll('[data-e]').forEach(i => i.oninput = () => { empresa[i.dataset.e] = i.value; guarda('empresa', empresa); $('nome-topo').textContent = empresa.nome; });
+$('e-logo').onchange = e => {
+  const a = e.target.files[0]; if (!a) return; const im = new Image(), u = URL.createObjectURL(a);
+  im.onload = () => { const k = Math.min(1, 400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); empresa.logo = c.toDataURL('image/png'); guarda('empresa', empresa); carregarLogo(); URL.revokeObjectURL(u); recado('Logo trocada.'); };
+  im.onerror = () => recado('Não consegui abrir essa imagem. Tente PNG ou JPG.'); im.src = u;
+};
+ir('novo');
+</script>
+</body>
+</html>
